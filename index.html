@@ -10,6 +10,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="여행 공금">
+<meta property="og:title" content="일본여행 공금">
+<meta property="og:description" content="지출과 정산 보기">
+<meta property="og:image" content="https://yonggeunkil.github.io/trip-fund/icon-512.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-180.png">
@@ -32,13 +35,15 @@ button{cursor:pointer;touch-action:manipulation}
 .wrap{width:100%;max-width:1080px;margin:auto;padding-inline:max(16px,4vw)}
 .hero{position:relative;background:linear-gradient(var(--sky1) 46%,var(--sky2) 78%,var(--sky3));color:#fff;padding-block:20px 128px;overflow:hidden}
 .hero .wrap{position:relative;z-index:1}
-.hero svg{position:absolute;right:0;bottom:0;height:172px}
+.hero>svg{position:absolute;right:0;bottom:0;height:172px}
 .hills{width:100%}
 .fuji{width:400px}
 .hero h1{font-size:16px;font-weight:600}
 .hero .big{font-size:clamp(50px,15vw,76px);line-height:1.1;letter-spacing:-.02em}
 .hero .big small{font:700 20px "Apple SD Gothic Neo","Malgun Gothic",sans-serif;margin-left:6px;letter-spacing:0}
 .hero p{font-size:15px}
+#re{position:absolute;z-index:2;right:max(6px,calc(4vw - 10px));top:-10px;min-height:44px;padding:0 10px;border:0;background:none;color:#fff;font-size:15px;font-weight:600}
+#re svg{width:18px;height:18px;vertical-align:-3px;margin-right:5px}
 .trip{position:relative;z-index:2;margin-top:-72px}
 .trip>div{position:relative;background:var(--card);border-radius:20px;box-shadow:var(--shade);padding:12px 6px 10px}
 .route{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:relative}
@@ -167,8 +172,8 @@ textarea{width:100%;min-height:220px;font:inherit;font-size:16px;border:1px soli
 <path d="M292 47H304Q312 47 322 62Q332 78 343 92L330 86L321 97L309 84L301 95Q296 70 292 47Z" fill="var(--snow2)"/>
 </svg>
 <svg class="hills" viewBox="0 0 400 172" preserveAspectRatio="none" aria-hidden="true"><path d="M0 142Q70 118 150 138T300 134T400 128V172H0Z" fill="var(--hill)"/></svg><div class="wrap">
-<h1>일본여행 공금</h1>
-<p class="num big"><span id="left">–</span><small>엔 남음</small></p><p id="sum">불러오는 중이에요</p>
+<h1>일본여행 공금</h1><button id="re"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.300 6.300M20 4.500V11h-6.500"/></svg>새로고침</button>
+<p class="num big"><span id="left">–</span><small>엔 남음</small></p><p id="sum">불러오는 중이에요</p><p id="vw" hidden></p>
 </div></header>
 <div class="trip wrap"><div><div class="rail" aria-hidden="true"><svg id="train" viewBox="0 0 62 20"><path d="M2 3H38Q50 3 59 13Q61 17 56 17H2Q1 17 1 16V4Q1 3 2 3Z" fill="#fff" stroke="#1d4f8f" stroke-width="1.4"/><path d="M1.5 11.5H57.5L59.5 14H1.5Z" fill="#2f7fcb"/><path d="M43 5.4Q48 7 51.5 10H43Z" fill="#14233f"/><path d="M6 6h5v3.4H6zM14 6h5v3.4h-5zM22 6h5v3.4h-5zM30 6h5v3.4h-5z" fill="#14233f"/></svg></div><div class="route" id="route" role="group" aria-label="날짜 고르기"></div></div></div>
 <div id="note" role="alert" hidden><div class="wrap"></div></div>
@@ -193,19 +198,22 @@ textarea{width:100%;min-height:220px;font:inherit;font-size:16px;border:1px soli
 <div class="step"><i>2</i><div><b>클로드 앱에서 보내기</b><p class="sub">클로드 앱을 열고 영수증 사진을 넣은 다음, 복사한 질문을 붙여넣어 보내세요. 답이 나오면 전체를 복사하세요.</p></div></div>
 <div class="step"><i>3</i><div><b>답 붙여넣기</b><p class="sub">버튼을 누르면 메뉴와 금액이 채워져요.</p><button type="button" class="btn main" id="ansP">답 붙여넣기</button><textarea id="ans" aria-label="클로드가 보낸 답" placeholder="버튼이 안 되면 여기를 길게 눌러 붙여넣으세요"></textarea></div></div>
 <p class="msg warn" id="rcpE" role="alert" hidden></p></div></dialog>
-<dialog id="setup" aria-labelledby="st"><div class="dh"><h2 id="st">여행 멤버 이름</h2><button type="button" id="setX" hidden>닫기</button></div><form class="db" id="setF"><p class="msg warn" id="setI" hidden>먼저 Safari의 공유 버튼에서 <b>홈 화면에 추가</b>를 누르고, 홈 화면 아이콘으로 여세요. Safari에서 넣은 기록은 홈 화면 앱으로 옮겨지지 않아요.</p><p class="msg">이름과 기록은 이 휴대폰에만 저장돼요.</p><div id="setL"></div><p class="msg warn" id="setE" role="alert" hidden></p><button class="btn main" style="width:100%">저장</button><button type="button" class="btn" id="setB" style="width:100%;margin-top:10px">백업 불러오기</button></form></dialog>
+<dialog id="setup" aria-labelledby="st"><div class="dh"><h2 id="st">여행 멤버 이름</h2><button type="button" id="setX" hidden>닫기</button></div><form class="db" id="setF"><p class="msg warn" id="setI" hidden>먼저 Safari의 공유 버튼에서 <b>홈 화면에 추가</b>를 누르고, 홈 화면 아이콘으로 여세요. Safari에서 넣은 기록은 홈 화면 앱으로 옮겨지지 않아요.</p><p class="msg" id="setN"></p><div id="setL"></div><p class="msg warn" id="setE" role="alert" hidden></p><button class="btn main" id="setS" style="width:100%">저장</button><button type="button" class="btn" id="setB" style="width:100%;margin-top:10px">백업 불러오기</button><button type="button" class="link" id="setR" hidden>기록을 모두 지우고 새로 시작</button></form></dialog>
 
 <script>
 {
 const START=30000, DAILY=10000;
-/* 저장소: 모든 기록은 이 휴대폰의 브라우저 안에만 있다. */
+/* 친구용 보기: 주소가 #v로 시작하면 이 휴대폰의 기록은 읽지도 쓰지도 않고, 링크가 가리키는 기록만 보여준다. */
+const VIEW=location.hash.startsWith('#v')?/^#v([0-9a-f]{32})([0-9a-f]{32})$/.exec(location.hash)||[]:null;
+/* 저장소: 기록은 이 휴대폰의 브라우저 안에 있다. 친구용 링크를 켜면 암호화한 사본만 인터넷에 올린다. */
 const KEY='jpfund.';
-const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(KEY+k))??d}catch{return d}};
-const keep=(k,v)=>{try{localStorage.setItem(KEY+k,JSON.stringify(v))}catch{throw{code:'quota_exceeded'}}};
+const load=(k,d)=>{if(VIEW)return d;try{return JSON.parse(localStorage.getItem(KEY+k))??d}catch{return d}};
+const keep=(k,v)=>{if(VIEW)return;try{localStorage.setItem(KEY+k,JSON.stringify(v))}catch{throw{code:'quota_exceeded'}}};
 const cleanName=v=>String(v??'').replace(/[<>&"'`]/g,'').trim().slice(0,10);
-const names=(l=>Array.isArray(l)&&l.length===6&&l.every(cleanName)?l.map(cleanName):null)(load('names',null));
+let names=(l=>Array.isArray(l)&&l.length===6&&l.every(cleanName)?l.map(cleanName):null)(load('names',null));
 const MEM=['#1d5fa8','#c2453a','#1f7f78','#7d55a8','#b05a1c','#4a5f8a'].map((c,i)=>({id:'p'+(i+1),name:names?names[i]:`이름 ${i+1}`,c}));
 const IDS=MEM.map(m=>m.id), NAME=Object.fromEntries(MEM.map(m=>[m.id,m.name]));
+function setNames(l){names=l;MEM.forEach((m,i)=>NAME[m.id]=m.name=l?l[i]:`이름 ${i+1}`)}
 const DAYS=[['2027-01-03','1/3','일'],['2027-01-04','1/4','월'],['2027-01-05','1/5','화'],['2027-01-06','1/6','수']].map(([id,s,w])=>({id,s,w}));
 const DAY=Object.fromEntries(DAYS.map(d=>[d.id,d]));
 const $=i=>document.getElementById(i);
@@ -257,12 +265,13 @@ function totals(exps,tops){
 }
 
 /* 상태 */
-let edit=true,exps=[],tops=[],loaded=false,day=today(),view='home',draft=null,busy=false,held=false,toastT=0;
+let edit=!VIEW,exps=[],tops=[],loaded=false,day=today(),view='home',draft=null,busy=false,held=false,toastT=0;
 const open=new Set();
+let share=load('share',null),dirty=load('dirty',false);
 const store={expenses:load('expenses',{}),topups:load('topups',{})};
 const pull=()=>{exps=Object.entries(store.expenses).map(([id,x])=>({...x,id}));tops=Object.entries(store.topups).map(([id,x])=>({...x,id}))};
 const db={doc:p=>{
-  const[n,id]=p.split('/'),put=f=>{const next={...store[n]};f(next);keep(n,next);store[n]=next;pull();render()};
+  const[n,id]=p.split('/'),put=f=>{const next={...store[n]};f(next);keep(n,next);store[n]=next;pull();render();touch()};
   return{set:async v=>put(o=>o[id]=v),update:async v=>put(o=>{if(o[id])o[id]={...o[id],...v}}),delete:async()=>put(o=>{delete o[id]})}}};
 
 const errText=e=>e?.code==='quota_exceeded'?'휴대폰에 저장하지 못했어요. 저장 공간을 확인해 주세요.':'저장하지 못했어요. 다시 눌러 주세요.';
@@ -307,7 +316,7 @@ function render(){
       mine.map(x=>`<div class="ln"><span>${DAY[x.e.date]?.s||''} ${esc(x.e.title)}</span><span class="num">−${won(x.s)}</span></div>`).join('')}${
       t.owed[p]?`<p class="sub">대신 낸 ${won(t.owed[p])}엔은 남은 돈과 별도로 공금에서 돌려받아요.</p>`:''}${
       edit?`<div class="row" style="flex-wrap:nowrap"><span class="yen" style="flex:1"><input type="text" inputmode="numeric" id="top-${p}" aria-label="${m.name} ${D.s}에 추가로 받은 돈" placeholder="${D.s}에 추가로 받은 돈"></span><button class="btn s" data-act="top" data-id="${p}">넣기</button></div>`:''}</div></details>`}).join('')+
-   `</div><div class="send"><button class="btn main" data-act="pic">이날 정산 이미지</button><button class="btn main" data-act="picall">최종 정산 이미지</button><button class="btn" data-act="copy">이날 글 복사</button><button class="btn" data-act="copyall">최종 글 복사</button></div><p class="sub" style="margin-top:10px">카카오톡 단톡방에 올리면 친구들이 로그인 없이 볼 수 있어요.</p><div id="copybox"></div><div class="card keep"><div class="head"><h2>백업</h2></div><p class="sub">기록은 이 휴대폰에만 있어요. 저녁마다 백업을 카카오톡 나와의 채팅에 보내 두세요.</p><div class="send"><button class="btn" data-act="bak">백업 보내기</button><button class="btn" data-act="bakin">백업 불러오기</button></div><button class="link" data-act="names">멤버 이름 바꾸기</button></div>`;
+   `</div>${edit?`<div class="card keep"><div class="head"><h2>친구에게 보여주기</h2></div><p class="sub">링크를 받은 친구는 로그인 없이 지출과 정산을 볼 수 있고, 고칠 수는 없어요. 기록이 바뀌면 같은 링크에 자동으로 반영돼요.</p><div class="send"><button class="btn main" data-act="share">링크 보내기</button><button class="btn" data-act="sharecopy">링크 복사</button></div><p class="sub" id="shareS" style="margin-top:10px">${shareLine()}</p><div id="linkbox"></div>${share?'<button class="link" data-act="shareoff">링크 끄기</button>':'<div style="height:12px"></div>'}</div><div class="send"><button class="btn main" data-act="pic">이날 정산 이미지</button><button class="btn main" data-act="picall">최종 정산 이미지</button><button class="btn" data-act="copy">이날 글 복사</button><button class="btn" data-act="copyall">최종 글 복사</button></div><p class="sub" style="margin-top:10px">카카오톡 단톡방에 올리면 친구들이 로그인 없이 볼 수 있어요.</p><div id="copybox"></div><div class="card keep"><div class="head"><h2>백업</h2></div><p class="sub">휴대폰을 잃어버려도 되살릴 수 있게, 저녁마다 백업을 카카오톡 나와의 채팅에 보내 두세요.</p><div class="send"><button class="btn" data-act="bak">백업 보내기</button><button class="btn" data-act="bakin">백업 불러오기</button></div><button class="link" data-act="names">멤버 이름 바꾸기</button></div>`:''}`;
 }
 
 /* 이름으로 먹은 메뉴 찾기 */
@@ -380,7 +389,7 @@ async function drawPic(all){
   x.fillStyle='#eaf4fd';x.fillRect(0,0,W,H);
   const g=x.createLinearGradient(0,0,0,TOP);g.addColorStop(0,'#1c5a9f');g.addColorStop(.5,'#1c5a9f');g.addColorStop(1,'#5aa5dc');x.fillStyle=g;x.fillRect(0,0,W,TOP);
   x.save();x.beginPath();x.rect(0,0,W,TOP);x.clip();
-  for(const v of document.querySelectorAll('.hero svg')){const f=v.classList.contains('fuji');x.save();if(f){x.translate(W-690,TOP-296);x.scale(1.72,1.72)}else{x.translate(0,TOP-296);x.scale(W/400,1.72)}
+  for(const v of document.querySelectorAll('.hero>svg')){const f=v.classList.contains('fuji');x.save();if(f){x.translate(W-690,TOP-296);x.scale(1.72,1.72)}else{x.translate(0,TOP-296);x.scale(W/400,1.72)}
     for(const e of v.children){x.fillStyle={'--sun':'#ee4f3a','--hill2':'#b5d8ee','--mt':'#3f6ea8','--mt2':'#2f588f','--snow':'#fff','--snow2':'#d5e5f4','--hill':'#7fb4d9'}[e.getAttribute('fill').slice(4,-1)];
       if(e.tagName==='circle'){x.beginPath();x.arc(+e.getAttribute('cx'),+e.getAttribute('cy'),+e.getAttribute('r'),0,7);x.fill()}else x.fill(new Path2D(e.getAttribute('d')))}x.restore()}
   x.restore();
@@ -517,6 +526,7 @@ async function save(btn){
 const strip=({id,...b})=>b;
 document.addEventListener('click',async ev=>{
   const b=ev.target.closest('button');if(!b)return;
+  if(VIEW&&b.dataset.act&&b.dataset.act!=='pick')return;
   if(b.dataset.day){day=b.dataset.day;render();return}
   if(b.dataset.tab){view=b.dataset.tab;render();scrollTo(0,0);return}
   const a=b.dataset.act,id=b.dataset.id,v=b.dataset.v,i=+b.dataset.i,d=draft;
@@ -529,6 +539,8 @@ document.addEventListener('click',async ev=>{
   else if(a==='bak')sendBackup();
   else if(a==='bakin')$('bakF').click();
   else if(a==='names')openSetup();
+  else if(a==='share'||a==='sharecopy'){b.disabled=true;await sendLink(a==='sharecopy');b.disabled=false}
+  else if(a==='shareoff')stopShare();
   else if(a==='pic'||a==='picall'){b.disabled=true;await showPic(a==='picall');b.disabled=false}
   else if(a==='copy'||a==='copyall'){const t=textOf(a==='copyall');try{await navigator.clipboard.writeText(t);toast('복사했어요. 카카오톡에 붙여넣어 주세요.')}catch{$('copybox').innerHTML='<p class="sub" style="margin:12px 0 6px">자동 복사가 막혀 있어요. 아래 글을 길게 눌러 복사해 주세요.</p><textarea readonly aria-label="정산 글"></textarea>';const x=$('copybox').lastElementChild;x.value=t;x.focus();x.select()}}
   if(!d||!a)return;
@@ -584,8 +596,9 @@ $('picS').onclick=()=>{
   const[,d]=$('picImg').src.split(','),raw=atob(d),b=Uint8Array.from(raw,c=>c.charCodeAt(0));
   sendFile(new File([b],$('pt').textContent.replace(/[^가-힣0-9]+/g,'_')+'.png',{type:'image/png'}));
 };
+const packed=()=>JSON.stringify({app:'jpfund',v:1,saved:new Date().toISOString(),names:MEM.map(m=>m.name),expenses:store.expenses,topups:store.topups});
 function sendBackup(){
-  const d=new Date(),p=n=>String(n).padStart(2,'0'),t=JSON.stringify({app:'jpfund',v:1,saved:d.toISOString(),names:MEM.map(m=>m.name),expenses:store.expenses,topups:store.topups});
+  const d=new Date(),p=n=>String(n).padStart(2,'0'),t=packed();
   sendFile(new File([t],`여행공금_백업_${p(d.getMonth()+1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}.txt`,{type:'text/plain'}));
 }
 /* 백업 파일은 밖에서 온 것이므로 아는 칸만 골라 다시 만든다. */
@@ -602,7 +615,7 @@ $('bakF').onchange=async ev=>{
   let v;try{v=readBackup(await f.text())}catch{$('setup').open?setErr('이 앱의 백업 파일이 아니에요.'):toast('이 앱의 백업 파일이 아니에요.');return}
   const n=Object.keys(v.expenses).length,now=exps.length;
   if(now&&!confirm(`지금 있는 지출 ${now}개를 지우고, 백업에 있는 지출 ${n}개로 바꿀까요?`))return;
-  try{keep('expenses',v.expenses);keep('topups',v.topups);keep('names',v.names);location.reload()}catch(e){toast(errText(e))}
+  try{keep('expenses',v.expenses);keep('topups',v.topups);keep('names',v.names);store.expenses=v.expenses;store.topups=v.topups;setNames(v.names);pull();if($('setup').open)$('setup').close();render();touch();toast('백업을 불러왔어요.')}catch(e){toast(errText(e))}
 };
 
 /* 멤버 이름 */
@@ -610,8 +623,10 @@ const setErr=t=>{$('setE').textContent=t;$('setE').hidden=!t};
 const standalone=navigator.standalone===true||matchMedia('(display-mode:standalone)').matches;
 function openSetup(){
   $('setL').innerHTML=MEM.map((m,i)=>`<div class="f"><label for="nm${i}">${i?`멤버 ${i+1}`:'총무'}</label><input type="text" id="nm${i}" maxlength="10" autocomplete="off" autocorrect="off" value="${names?m.name:''}"></div>`).join('');
-  $('setX').hidden=!names;$('setB').hidden=!!names;$('setI').hidden=standalone||!/iPhone|iPad/.test(navigator.userAgent);setErr('');
-  $('setup').showModal();$('setup').scrollTop=0;document.body.classList.add('lock');
+  $('st').textContent=names?'처음 화면':'여행 멤버 이름';$('setS').textContent=names?'이대로 시작':'저장';
+  $('setN').textContent=names?`저장된 지출이 ${exps.length}개 있어요. 이름을 바꿔도 지출은 그대로예요.`:'이름과 기록은 이 휴대폰에 저장돼요.';
+  $('setX').hidden=!names;$('setR').hidden=!names;$('setI').hidden=standalone||!/iPhone|iPad/.test(navigator.userAgent);setErr('');
+  if(!$('setup').open)$('setup').showModal();$('setup').scrollTop=0;document.body.classList.add('lock');
 }
 $('setX').onclick=()=>$('setup').close();
 $('setB').onclick=()=>$('bakF').click();
@@ -621,13 +636,95 @@ $('setF').onsubmit=ev=>{
   ev.preventDefault();const l=MEM.map((m,i)=>cleanName($('nm'+i).value));
   if(!l.every(Boolean))return setErr('여섯 명의 이름을 모두 넣어 주세요.');
   if(new Set(l).size<6)return setErr('같은 이름이 있어요. 서로 다르게 넣어 주세요.');
-  try{keep('names',l);location.reload()}catch(e){setErr(errText(e))}
+  try{keep('names',l);setNames(l);$('setup').close();render();touch()}catch(e){setErr(errText(e))}
+};
+$('setR').onclick=()=>{
+  if(!confirm(`지출 ${exps.length}개, 추가로 받은 돈, 이름을 모두 지울까요? 백업이 없으면 되돌릴 수 없어요.`))return;
+  for(const k of ['expenses','topups','names'])localStorage.removeItem(KEY+k);
+  store.expenses={};store.topups={};setNames(null);pull();render();openSetup();
 };
 
+/* 친구용 링크: 기록을 휴대폰에서 암호화해 올린다. 푸는 열쇠는 링크의 # 뒤에만 있어 서버로 가지 않고, 고치는 비밀값은 이 휴대폰에만 있다. */
+const API='https://ihzrwsuchhgsvxpgfqcq.supabase.co/functions/v1/trip-fund';
+const rnd=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(x=>x.toString(16).padStart(2,'0')).join('');
+const aes=(k,use)=>crypto.subtle.importKey('raw',Uint8Array.from(k.match(/../g),x=>parseInt(x,16)),'AES-GCM',false,[use]);
+async function seal(k,t){
+  const iv=crypto.getRandomValues(new Uint8Array(12)),c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},await aes(k,'encrypt'),new TextEncoder().encode(t)));
+  let s='';for(const x of iv)s+=String.fromCharCode(x);for(const x of c)s+=String.fromCharCode(x);return btoa(s);
+}
+async function unseal(k,t){
+  const b=Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+  return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},await aes(k,'decrypt'),b.slice(12)));
+}
+async function api(q){
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),15000);
+  try{const r=await fetch(API,{method:'POST',body:JSON.stringify(q),signal:c.signal,credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store'});if(!r.ok)throw{status:r.status};return await r.json()}finally{clearTimeout(t)}
+}
+const stamp=t=>{const d=new Date(t);return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
+let pushing=null,again=0;
+function shareLine(){return !share?'아직 만든 링크가 없어요.':dirty?(pushing?'친구 화면에 올리는 중이에요.':'아직 친구 화면에 올리지 못했어요. 인터넷이 되면 자동으로 올려요.'):share.at?`친구 화면은 ${stamp(share.at)} 내용이에요.`:''}
+const showLine=()=>{if($('shareS'))$('shareS').textContent=shareLine()};
+function touch(){if(!share||!names)return;dirty=true;try{keep('dirty',true)}catch{}push()}
+/* 올리는 동안 기록이 또 바뀌면 끝난 뒤 한 번 더 올린다. */
+function push(){
+  if(!share||!names||!dirty)return Promise.resolve(true);
+  return pushing??=(async()=>{
+    clearTimeout(again);let ok=true;
+    while(dirty&&share&&names){
+      const s=share;dirty=false;
+      try{const v=await api({op:'put',id:s.id,secret:s.secret,body:await seal(s.key,packed())});s.at=Date.parse(v.at)||Date.now();if(share===s)keep('share',s)}
+      catch{dirty=true;ok=false;break}
+    }
+    try{keep('dirty',dirty)}catch{}
+    if(!ok)again=setTimeout(push,20000);
+    return ok;
+  })().finally(()=>{pushing=null;showLine()});
+}
+async function sendLink(copy){
+  if(!share){const s={id:rnd(16),secret:rnd(32),key:rnd(16)};try{keep('share',s)}catch(e){return toast(errText(e))}share=s;dirty=true}
+  if(!await push()){render();return toast('인터넷에 올리지 못했어요. 연결을 확인하고 다시 눌러 주세요.')}
+  render();
+  const url=location.origin+location.pathname.replace(/index\.html$/,'')+'#v'+share.id+share.key;
+  if(!copy&&navigator.share){try{await navigator.share({title:'일본여행 공금',url});return}catch(e){if(e?.name==='AbortError')return;if(e?.name==='NotAllowedError')return toast('링크가 준비됐어요. 한 번 더 눌러 주세요.')}}
+  try{await navigator.clipboard.writeText(url);toast('링크를 복사했어요. 카카오톡에 붙여넣어 주세요.')}
+  catch{$('linkbox').innerHTML='<p class="sub" style="margin:12px 0 6px">아래 링크를 길게 눌러 복사해 주세요.</p><textarea readonly aria-label="친구용 링크" style="min-height:96px"></textarea>';const x=$('linkbox').lastElementChild;x.value=url;x.focus();x.select()}
+}
+async function stopShare(){
+  if(!confirm('링크를 끌까요? 친구들이 더 이상 볼 수 없고, 다시 켜면 새 링크를 보내야 해요.'))return;
+  const s=share;await pushing;
+  try{await api({op:'drop',id:s.id,secret:s.secret})}catch{return toast('링크를 끄지 못했어요. 인터넷 연결을 확인해 주세요.')}
+  share=null;dirty=false;clearTimeout(again);localStorage.removeItem(KEY+'share');localStorage.removeItem(KEY+'dirty');render();toast('링크를 껐어요.');
+}
+
+/* 친구 화면 */
+async function pullView(){
+  if(!VIEW[1]){note('링크가 잘렸어요. 총무에게 링크를 다시 받아 주세요.');$('sum').textContent='';$('homeBody').innerHTML='';return false}
+  let step='net';
+  try{
+    const v=await api({op:'get',id:VIEW[1]});step='key';
+    const d=readBackup(await unseal(VIEW[2],v.body));
+    setNames(d.names);store.expenses=d.expenses;store.topups=d.topups;pull();loaded=true;note('');
+    $('vw').textContent=`보기 전용 · ${stamp(v.at)} 내용`;$('vw').hidden=false;render();return true;
+  }catch(e){
+    note(e?.status===404?'이 링크는 꺼졌어요. 총무에게 새 링크를 받아 주세요.':step==='key'?'링크가 맞지 않아요. 총무에게 링크를 다시 받아 주세요.':'최신 내용을 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침을 눌러 주세요.');
+    if(!loaded){$('sum').textContent='';$('homeBody').innerHTML=''}return false;
+  }
+}
+$('re').onclick=async()=>{if(!VIEW)return location.reload();$('re').disabled=true;if(await pullView())toast('최신 내용이에요.');$('re').disabled=false};
+
 /* 시작 */
-pull();loaded=true;render();
-if(!names)openSetup();
-addEventListener('storage',ev=>{if(ev.key===KEY+'expenses'||ev.key===KEY+'topups'){store.expenses=load('expenses',{});store.topups=load('topups',{});pull();render()}});
+if(VIEW){
+  document.querySelector('link[rel=manifest]').remove();render();pullView();
+  setInterval(()=>{if(!document.hidden)pullView()},60000);
+  addEventListener('visibilitychange',()=>{if(!document.hidden)pullView()});
+}else{
+  pull();loaded=true;render();
+  /* 새로고침하면 처음 화면(이름 입력)부터 보여준다. 기록은 그대로 둔다. */
+  if(!names||performance.getEntriesByType?.('navigation')[0]?.type==='reload')openSetup();
+  push();addEventListener('online',push);addEventListener('visibilitychange',()=>{if(!document.hidden)push()});
+}
+addEventListener('hashchange',()=>location.reload());
+addEventListener('storage',ev=>{if(!VIEW&&(ev.key===KEY+'expenses'||ev.key===KEY+'topups')){store.expenses=load('expenses',{});store.topups=load('topups',{});pull();render()}});
 navigator.storage?.persist?.().catch(()=>{});
 if('serviceWorker'in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
