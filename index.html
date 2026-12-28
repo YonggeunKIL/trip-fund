@@ -197,7 +197,7 @@ textarea{width:100%;min-height:220px;font:inherit;font-size:16px;border:1px soli
 <div class="step"><i>1</i><div><b>질문 복사하기</b><p class="sub">오늘 이미 질문을 보낸 클로드 대화가 있으면 건너뛰세요. 그 대화에 사진만 보내면 돼요.</p><button type="button" class="btn" id="askC">질문 복사</button></div></div>
 <div class="step"><i>2</i><div><b>클로드 앱에서 보내기</b><p class="sub">클로드 앱을 열고 영수증 사진을 넣은 다음, 복사한 질문을 붙여넣어 보내세요. 답이 나오면 전체를 복사하세요.</p></div></div>
 <div class="step"><i>3</i><div><b>답 붙여넣기</b><p class="sub">버튼을 누르면 메뉴와 금액이 채워져요.</p><button type="button" class="btn main" id="ansP">답 붙여넣기</button><textarea id="ans" aria-label="클로드가 보낸 답" placeholder="버튼이 안 되면 여기를 길게 눌러 붙여넣으세요"></textarea></div></div>
-<p class="msg warn" id="rcpE" role="alert" hidden></p></div></dialog>
+<p class="msg warn" id="rcpE" role="alert" hidden></p><div class="step"><div><b>백업에서 한꺼번에 넣기</b><p class="sub">백업 글을 위 칸에 붙여넣거나 백업 파일을 고르면, 백업한 때까지의 지출이 모두 들어가요. 지금 있는 기록은 지워지지 않아요.</p><button type="button" class="btn" id="rcpB">백업 파일 고르기</button></div></div></div></dialog>
 <dialog id="setup" aria-labelledby="st"><div class="dh"><h2 id="st">여행 멤버 이름</h2><button type="button" id="setX" hidden>닫기</button></div><form class="db" id="setF"><p class="msg warn" id="setI" hidden>먼저 Safari의 공유 버튼에서 <b>홈 화면에 추가</b>를 누르고, 홈 화면 아이콘으로 여세요. Safari에서 넣은 기록은 홈 화면 앱으로 옮겨지지 않아요.</p><p class="msg" id="setN"></p><div id="setL"></div><p class="msg warn" id="setE" role="alert" hidden></p><button class="btn main" id="setS" style="width:100%">저장</button><button type="button" class="btn" id="setB" style="width:100%;margin-top:10px">백업 불러오기</button><button type="button" class="link" id="setR" hidden>기록을 모두 지우고 새로 시작</button></form></dialog>
 
 <script>
@@ -487,7 +487,31 @@ function findJson(t){
   return null;
 }
 const rcpErr=t=>{$('rcpE').textContent=t;$('rcpE').hidden=!t;if(t)$('rcpE').scrollIntoView({block:'nearest'})};
+/* 백업 글: 백업에 있는 지출을 모두 더한다. 이미 있는 지출은 지금 것을 그대로 둔다. */
+const isBackup=t=>/["\u201c\u201d]app["\u201c\u201d]\s*:\s*["\u201c\u201d]jpfund["\u201c\u201d]/.test(t);
+function addBackup(t){
+  let v=null;
+  for(const x of [t,t.replace(/[\u201c\u201d]/g,'"').replace(/\u00a0/g,' ')]){try{v=readBackup(x.slice(x.indexOf('{'),x.lastIndexOf('}')+1));break}catch{}}
+  if(!v)return rcpErr('백업 글이 중간에 잘렸거나 바뀌었어요. 전체를 다시 복사하거나, 아래에서 백업 파일을 골라 주세요.');
+  /* 이름 순서가 바뀌었으면 이름으로 사람을 맞춘다. */
+  const now=MEM.map(m=>m.name),same=v.names.every(n=>now.includes(n));
+  if(!same&&!confirm(`백업의 이름(${v.names.join(', ')})이 지금 이름(${now.join(', ')})과 달라요. 순서대로 맞춰 넣을까요?`))return;
+  const to=Object.fromEntries(IDS.map((p,i)=>[p,same?IDS[now.indexOf(v.names[i])]:p])),ppl=l=>IDS.filter(p=>l.some(q=>to[q]===p));
+  const ex={...store.expenses},tp={...store.topups},old={expenses:store.expenses,topups:store.topups};let add=0,had=0,more=0,last='';
+  for(const[id,e]of Object.entries(v.expenses)){
+    if(Object.hasOwn(ex,id)){had++;continue}
+    ex[id]={...e,people:ppl(e.people),items:e.items.map(x=>({...x,people:ppl(x.people)})),payer:to[e.payer]||'fund'};add++;if(e.date>last)last=e.date;
+  }
+  for(const[id,x]of Object.entries(v.topups))if(!Object.hasOwn(tp,id)){tp[id]={...x,who:to[x.who]};more++}
+  if(!add&&!more)return rcpErr(had?`백업에 있는 지출 ${had}개가 이미 모두 들어 있어요.`:'백업에 지출이 없어요.');
+  const put=o=>{try{keep('expenses',o.expenses);keep('topups',o.topups)}catch(e){try{keep('expenses',store.expenses);keep('topups',store.topups)}catch{}toast(errText(e));return false}store.expenses=o.expenses;store.topups=o.topups;pull();render();touch();return true};
+  if(last){day=last;view='home'}
+  if(!put({expenses:ex,topups:tp}))return;
+  $('rcp').close();scrollTo(0,0);
+  toast(`지출 ${add}개를 넣었어요.${had?` 이미 있던 ${had}개는 그대로예요.`:''}${more?` 추가로 받은 돈 ${more}건도 넣었어요.`:''}`,'되돌리기',()=>put(old));
+}
 function takeAnswer(t){
+  if(isBackup(t))return addBackup(t);
   if(t.includes('첨부한 사진은 여행 중에 받은 영수증'))return rcpErr('아직 질문이 복사되어 있어요. 클로드가 보낸 답을 복사해 주세요.');
   const r=findJson(t);
   if(!r)return rcpErr('영수증 내용을 찾지 못했어요. 클로드가 보낸 답 전체를 복사했는지 확인해 주세요.');
@@ -578,6 +602,7 @@ $('whoX').onclick=()=>{$('who').value='';drawFound();$('who').focus()};
 $('manual').onclick=()=>openEditor(blank());
 $('shoot').onclick=()=>{$('ans').value='';rcpErr('');$('rcp').showModal();$('rcp').scrollTop=0;document.body.classList.add('lock')};
 $('rcpX').onclick=()=>$('rcp').close();
+$('rcpB').onclick=()=>$('bakF').click();
 $('rcp').addEventListener('close',()=>{if(!$('dlg').open)document.body.classList.remove('lock')});
 $('askC').onclick=async()=>{
   const b=$('askC');
@@ -612,6 +637,7 @@ function readBackup(t){
 }
 $('bakF').onchange=async ev=>{
   const f=ev.target.files[0];ev.target.value='';if(!f)return;
+  if($('rcp').open){const t=await f.text().catch(()=>'');return isBackup(t)?addBackup(t):rcpErr('이 앱의 백업 파일이 아니에요.')}
   let v;try{v=readBackup(await f.text())}catch{$('setup').open?setErr('이 앱의 백업 파일이 아니에요.'):toast('이 앱의 백업 파일이 아니에요.');return}
   const n=Object.keys(v.expenses).length,now=exps.length;
   if(now&&!confirm(`지금 있는 지출 ${now}개를 지우고, 백업에 있는 지출 ${n}개로 바꿀까요?`))return;

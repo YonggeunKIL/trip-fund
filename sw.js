@@ -1,5 +1,5 @@
 /* 앱 화면은 인터넷에서 새로 받고, 3초 안에 안 오면 저장해 둔 것을 쓴다. 그림과 글꼴은 저장된 것을 먼저 쓴다. */
-const NAME='jpfund-2',FILES=['./','index.html','manifest.webmanifest','icon-180.png','icon-512.png'];
+const NAME='jpfund-3',FILES=['./','index.html','manifest.webmanifest','icon-180.png','icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(NAME).then(c=>c.addAll(FILES)));self.skipWaiting()});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(l=>Promise.all(l.filter(k=>k.startsWith('jpfund-')&&k!==NAME).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
